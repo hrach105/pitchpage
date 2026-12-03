@@ -43,8 +43,13 @@ export default function LoginForm({ username }: { username?: string }) {
     );
   }
 
+  // Google sign-in shows only after it is enabled in Supabase (set NEXT_PUBLIC_GOOGLE_LOGIN=on in Vercel)
+  const googleOn = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "on";
+
   return (
     <div className="mt-6 flex flex-col gap-4">
+      {googleOn && (
+      <>
       <button
         type="button"
         onClick={withGoogle}
@@ -64,6 +69,8 @@ export default function LoginForm({ username }: { username?: string }) {
         or
         <span className="h-px flex-1 bg-line" />
       </div>
+      </>
+      )}
 
       <form onSubmit={withEmail} className="flex flex-col gap-3">
         <label htmlFor="email" className="text-sm font-semibold">
