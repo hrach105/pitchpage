@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { NICHES } from "@/lib/types";
+import { NICHES, isPaid, type Plan } from "@/lib/types";
+import { COUNTRY_CODES } from "@/lib/countries";
+import { TEMPLATES } from "@/lib/themes";
 
 export type FormState = { ok?: boolean; error?: string };
 
@@ -68,6 +70,7 @@ export async function updateProfile(_prev: FormState, fd: FormData): Promise<For
       avg_views: num(fd, "avg_views"),
       engagement: engagement != null ? Math.min(100, engagement) : null,
       past_brands: list(fd, "past_brands", 20),
+      country: COUNTRY_CODES.includes(String(fd.get("country"))) ? String(fd.get("country")) : null,
     })
     .eq("id", user.id);
   if (error) return { error: "Couldn't save. Please check the fields and try again." };
@@ -141,4 +144,21 @@ export async function setInquiryStatus(fd: FormData) {
   if (!["new", "read", "archived"].includes(status)) return;
   await supabase.from("inquiries").update({ status }).eq("id", String(fd.get("id"))).eq("profile_id", user.id);
   revalidatePath("/dashboard", "layout");
+}
+
+export async function setAlerts(enabled: boolean) {
+  const { supabase, user } = await requireUser();
+  await supabase.from("profiles").update({ alerts_enabled: !!enabled }).eq("id", user.id);
+  revalidatePath("/dashboard/analytics");
+}
+
+export async function setTemplate(fd: FormData) {
+  const { supabase, user } = await requireUser();
+  const t = String(fd.get("template"));
+  if (!(TEMPLATES as readonly string[]).includes(t)) return;
+  const { data } = await supabase.from("profiles").select("plan").eq("id", user.id).single();
+  // Aurora is free; Midnight and Clean are premium templates
+  if (t !== "aurora" && !isPaid(data?.plan as Plan)) redirect("/dashboard/billing");
+  await supabase.from("profiles").update({ template: t }).eq("id", user.id);
+  await refresh(supabase, user.id);
 }

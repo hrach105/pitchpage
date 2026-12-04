@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Plus } from "@/components/icons";
 import { NICHES, type Profile } from "@/lib/types";
+import { COUNTRIES } from "@/lib/countries";
 import { addService, addVideo, updateProfile, uploadAvatar, type FormState } from "../actions";
 
 function Status({ state }: { state: FormState }) {
@@ -43,9 +44,20 @@ export function ProfileForm({ profile: p }: { profile: Profile }) {
       <Field label="Name">
         <input name="display_name" defaultValue={p.display_name ?? ""} className="input font-normal" />
       </Field>
-      <Field label="Location">
-        <input name="location" defaultValue={p.location ?? ""} placeholder="Yerevan, Armenia" className="input font-normal" />
+      <Field label="City">
+        <input name="location" defaultValue={p.location ?? ""} placeholder="Yerevan" className="input font-normal" />
       </Field>
+      <Field label="Country (brands filter by this)">
+        <select name="country" defaultValue={p.country ?? ""} className="input font-normal">
+          <option value="">Select country</option>
+          {COUNTRIES.map((c) => (
+            <option key={c.code} value={c.code}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <div className="hidden sm:block" />
       <Field label="Bio" wide>
         <textarea name="bio" rows={3} maxLength={400} defaultValue={p.bio ?? ""} placeholder="What you create and who you create for." className="input resize-y font-normal" />
       </Field>

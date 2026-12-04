@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Logo from "@/components/Logo";
-import { ExternalLink, Home, Inbox, Spark, User } from "@/components/icons";
+import { Card, Chart, ExternalLink, Home, Inbox, Spark, User } from "@/components/icons";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
 
@@ -25,7 +25,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/dashboard", label: "Overview", icon: <Home /> },
     { href: "/dashboard/profile", label: "My page", icon: <User /> },
     { href: "/dashboard/inquiries", label: "Inquiries", icon: <Inbox />, badge: newCount || 0 },
+    { href: "/dashboard/analytics", label: "Analytics", icon: <Chart /> },
     { href: "/dashboard/tools", label: "Deal tools", icon: <Spark /> },
+    { href: "/dashboard/billing", label: "Plan & billing", icon: <Card /> },
   ];
 
   return (
@@ -54,8 +56,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
           {profile.plan === "free" && (
             <div className="rounded-2xl bg-lavender-soft p-4 text-sm">
               <p className="font-semibold">Go Pro</p>
-              <p className="mt-1 text-muted">Unlimited videos, live alerts, rate calculator and more.</p>
-              <span className="mt-2 inline-block text-xs text-subtle">Payments coming soon</span>
+              <p className="mt-1 text-muted">All templates, detailed analytics, live visit alerts and more.</p>
+              <Link href="/dashboard/billing" className="mt-2 inline-block text-sm font-semibold text-brand">See plans →</Link>
             </div>
           )}
           <form action={signOut}>

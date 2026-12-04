@@ -34,7 +34,7 @@ html { scroll-behavior: smooth; }
 body { background: var(--color-paper); color: var(--color-ink); }
 
 .input {
-  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-base outline-none transition focus:border-brand focus:ring-4 focus:ring-lavender/40;
+  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-lavender/40;
 }
 .btn-primary {
   @apply inline-flex items-center justify-center rounded-xl bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark disabled:opacity-60;

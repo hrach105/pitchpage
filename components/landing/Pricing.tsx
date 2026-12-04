@@ -55,7 +55,7 @@ export default function Pricing() {
               </div>
               <p className="min-h-[42px] text-sm leading-normal text-muted">{p.tag}</p>
               <Link
-                href="/login"
+                href={p.name === "Free" ? "/login" : "/login?next=billing"}
                 className={`rounded-xl py-3 text-center font-semibold transition ${p.hot ? "bg-brand text-white hover:bg-brand-dark" : "bg-paper hover:bg-line"}`}
               >
                 {p.cta}

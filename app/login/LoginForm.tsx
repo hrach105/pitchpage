@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function LoginForm({ username }: { username?: string }) {
+export default function LoginForm({ username, next: after }: { username?: string; next?: string }) {
   const supabase = createClient();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -12,7 +12,7 @@ export default function LoginForm({ username }: { username?: string }) {
   // Built on click (window exists only in the browser)
   function redirectTo() {
     const site = window.location.origin;
-    const next = username ? `/onboarding?username=${encodeURIComponent(username)}` : "/dashboard";
+    const next = username ? `/onboarding?username=${encodeURIComponent(username)}` : after ?? "/dashboard";
     return `${site}/auth/callback?next=${encodeURIComponent(next)}`;
   }
 

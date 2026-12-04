@@ -6,9 +6,9 @@ export const metadata = { title: "Log in — Pitchpage" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ username?: string; error?: string }>;
+  searchParams: Promise<{ username?: string; error?: string; next?: string }>;
 }) {
-  const { username, error } = await searchParams;
+  const { username, error, next } = await searchParams;
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 px-6 py-16">
@@ -23,7 +23,7 @@ export default async function LoginPage({
             Sign-in link expired or failed. Please try again.
           </p>
         )}
-        <LoginForm username={username} />
+        <LoginForm username={username} next={next === "billing" ? "/dashboard/billing" : undefined} />
       </div>
       <p className="max-w-[420px] text-center text-xs text-subtle">
         By continuing you agree to our <a href="/terms" className="underline">Terms</a> and{" "}

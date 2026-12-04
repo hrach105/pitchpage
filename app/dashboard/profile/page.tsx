@@ -1,7 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, Service, Video } from "@/lib/types";
 import { Trash } from "@/components/icons";
-import { deleteService, deleteVideo } from "../actions";
+import { deleteService, deleteVideo, setTemplate } from "../actions";
+import { THEMES, TEMPLATES, themeFor } from "@/lib/themes";
+import { isPaid } from "@/lib/types";
 import { AddServiceForm, AddVideoForm, AvatarForm, ProfileForm } from "./forms";
 
 export default async function EditPage() {
@@ -28,6 +30,39 @@ export default async function EditPage() {
           Preview ↗
         </a>
       </div>
+
+      <section className="card">
+        <h2 className="mb-1 font-display text-xl font-bold">Template</h2>
+        <p className="mb-4 text-sm text-muted">How your public page looks. Midnight and Clean are on Pro.</p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {TEMPLATES.map((id) => {
+            const t = THEMES[id];
+            const active = themeFor(p.template) === t;
+            const locked = t.premium && !isPaid(p.plan);
+            return (
+              <form key={id} action={setTemplate}>
+                <input type="hidden" name="template" value={id} />
+                <button
+                  type="submit"
+                  aria-pressed={active}
+                  className={`flex w-full flex-col gap-2 rounded-2xl p-3 text-left transition ${active ? "ring-2 ring-brand" : "ring-1 ring-line hover:ring-lavender"}`}
+                >
+                  <span className={`h-20 w-full rounded-xl ${t.swatch}`} />
+                  <span className="flex items-center justify-between font-semibold">
+                    {t.name}
+                    {active ? (
+                      <span className="text-xs text-brand">Current</span>
+                    ) : locked ? (
+                      <span className="rounded-full bg-lavender-soft px-2 py-0.5 text-xs">Pro</span>
+                    ) : null}
+                  </span>
+                  <span className="text-xs text-subtle">{t.desc}</span>
+                </button>
+              </form>
+            );
+          })}
+        </div>
+      </section>
 
       <section className="card">
         <h2 className="mb-4 font-display text-xl font-bold">Photo</h2>

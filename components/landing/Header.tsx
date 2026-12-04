@@ -2,10 +2,10 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 
 const links = [
-  { href: "#tools", label: "Tools" },
-  { href: "#rates", label: "Rates" },
-  { href: "#deals", label: "Brand deals" },
-  { href: "#pricing", label: "Pricing" },
+  { href: "/creators", label: "Find creators" },
+  { href: "/#tools", label: "Tools" },
+  { href: "/#rates", label: "Rates" },
+  { href: "/#pricing", label: "Pricing" },
 ];
 
 export default function Header() {
