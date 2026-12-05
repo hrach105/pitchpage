@@ -63,7 +63,7 @@ export default function CreatorCard({ c }: { c: CreatorCardData }) {
           </div>
         )}
 
-        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/75 via-black/25 to-transparent" />
+        <div className={`absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent ${c.avatar_url ? "h-2/3 from-black/75 via-black/25" : "h-1/2 from-[#2A1F66]/70"}`} />
 
         <div className="absolute top-3 right-3 left-3 flex justify-between gap-2">
           {featured ? (
@@ -81,7 +81,7 @@ export default function CreatorCard({ c }: { c: CreatorCardData }) {
         <div className="absolute inset-x-0 bottom-0 p-4 text-white">
           <div className="flex items-center gap-1.5 font-display text-2xl leading-tight font-bold">
             <span className="truncate">{name}</span>
-            {c.verified && <BadgeCheck className="h-5 w-5 flex-none text-white" />}
+            {c.verified && <BadgeCheck className="h-5 w-5 flex-none text-[#3B82F6] drop-shadow" />}
           </div>
           <div className="truncate text-sm text-white/80">
             @{c.username}
