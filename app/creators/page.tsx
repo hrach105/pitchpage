@@ -1,10 +1,9 @@
 import Link from "next/link";
 import Header from "@/components/landing/Header";
 import { createClient } from "@/lib/supabase/server";
-import { COUNTRIES, countryName, flag } from "@/lib/countries";
-import { formatCount } from "@/lib/pricing-core";
+import { COUNTRIES } from "@/lib/countries";
 import { NICHES, type Plan } from "@/lib/types";
-import { BadgeCheck } from "@/components/icons";
+import CreatorCard, { type CreatorCardData } from "@/components/CreatorCard";
 
 export const metadata = {
   title: "Find creators — Pitchpage",
@@ -12,18 +11,7 @@ export const metadata = {
 };
 
 type Search = { q?: string; niche?: string; country?: string; lang?: string; min?: string; page?: string };
-type Row = {
-  username: string;
-  display_name: string | null;
-  avatar_url: string | null;
-  niches: string[];
-  country: string | null;
-  languages: string[];
-  followers: number | null;
-  engagement: number | null;
-  plan: Plan;
-  verified: boolean;
-};
+type Row = CreatorCardData & { plan: Plan; languages: string[] };
 
 const PER_PAGE = 24;
 const MIN_OPTIONS = [
@@ -43,7 +31,7 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Pro
 
   let q = supabase
     .from("profiles")
-    .select("username, display_name, avatar_url, niches, country, languages, followers, engagement, plan, verified")
+    .select("username, display_name, avatar_url, niches, country, location, languages, followers, avg_views, engagement, plan, verified, services(price)")
     .not("username", "is", null)
     .order("followers", { ascending: false, nullsFirst: false })
     .limit(500);
@@ -77,8 +65,8 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Pro
           UGC creators and influencers from around the world. Filter, open their page and send a brief directly — no agency fees.
         </p>
 
-        <form method="get" className="mt-8 grid gap-3 rounded-3xl bg-white p-4 shadow-soft sm:grid-cols-2 lg:grid-cols-6">
-          <label className="lg:col-span-2">
+        <form method="get" className="mt-8 grid gap-3 rounded-3xl bg-white p-4 shadow-soft sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]">
+          <label className="sm:col-span-2 lg:col-span-1">
             <span className="sr-only">Search by name</span>
             <input name="q" defaultValue={sp.q} placeholder="Search by name" className="input" />
           </label>
@@ -102,13 +90,11 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Pro
               {MIN_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
-          <div className="flex gap-2">
-            <label className="flex-1">
-              <span className="sr-only">Language</span>
-              <input name="lang" defaultValue={sp.lang} placeholder="Language" className="input" />
-            </label>
-            <button type="submit" className="btn-primary">Search</button>
-          </div>
+          <label>
+            <span className="sr-only">Language</span>
+            <input name="lang" defaultValue={sp.lang} placeholder="Language" className="input" />
+          </label>
+          <button type="submit" className="btn-primary px-6">Search</button>
         </form>
 
         <p className="mt-6 text-sm text-subtle">
@@ -121,45 +107,10 @@ export default async function CreatorsPage({ searchParams }: { searchParams: Pro
             <p className="mt-1 text-muted">Try fewer filters — or <Link href="/login" className="font-semibold text-brand">create your own page</Link>.</p>
           </div>
         ) : (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {shown.map((c) => {
-              const name = c.display_name ?? c.username;
-              return (
-                <Link key={c.username} href={`/${c.username}`} className="lift card flex flex-col gap-3">
-                  <div className="flex items-center gap-3">
-                    {c.avatar_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={c.avatar_url} alt="" className="h-14 w-14 rounded-full object-cover" />
-                    ) : (
-                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-lavender font-display text-xl font-extrabold">
-                        {name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1 truncate font-display text-lg font-bold">
-                        {name}
-                        {c.verified && <BadgeCheck className="h-4 w-4 flex-none text-brand" />}
-                      </div>
-                      <div className="truncate text-sm text-subtle">
-                        @{c.username}
-                        {c.country ? ` · ${flag(c.country)} ${countryName(c.country)}` : ""}
-                      </div>
-                    </div>
-                  </div>
-                  {c.niches.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {c.niches.map((n) => (
-                        <span key={n} className="rounded-full bg-lavender-soft px-2.5 py-0.5 text-xs font-semibold">{n}</span>
-                      ))}
-                    </div>
-                  )}
-                  <div className="mt-auto flex gap-4 text-sm">
-                    <span><b>{c.followers != null ? formatCount(c.followers) : "—"}</b> <span className="text-subtle">followers</span></span>
-                    {c.engagement != null && <span><b>{c.engagement}%</b> <span className="text-subtle">eng.</span></span>}
-                  </div>
-                </Link>
-              );
-            })}
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {shown.map((c) => (
+              <CreatorCard key={c.username} c={c} />
+            ))}
           </div>
         )}
 
